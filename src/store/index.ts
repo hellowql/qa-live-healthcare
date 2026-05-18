@@ -103,6 +103,7 @@ interface State {
   appointments: Appointment[];
   currentDoctor: Doctor | null;
   currentPatient: Patient | null;
+  currentSchedule: Schedule | null; // 当前选中的排班
 }
 
 const state = reactive<State>({
@@ -113,6 +114,7 @@ const state = reactive<State>({
   appointments: [],
   currentDoctor: null,
   currentPatient: null,
+  currentSchedule: null,
 });
 
 export const store = {
@@ -268,6 +270,35 @@ export const store = {
   },
 
   /**
+   * 更新排班信息
+   */
+  updateSchedule(scheduleId: string, updates: Partial<Schedule>) {
+    const schedule = state.schedules.find(s => s.id === scheduleId);
+    if (schedule) {
+      Object.assign(schedule, updates);
+      schedule.updatedAt = new Date().toISOString();
+      // 如果更新了已预约人数，检查是否需要更新状态
+      if (updates.bookedCount !== undefined) {
+        if (schedule.bookedCount >= schedule.maxAppointments) {
+          schedule.status = ScheduleStatus.FULL;
+        } else if (schedule.status === ScheduleStatus.FULL) {
+          schedule.status = ScheduleStatus.AVAILABLE;
+        }
+      }
+    }
+  },
+
+  /**
+   * 删除排班
+   */
+  deleteSchedule(scheduleId: string) {
+    const index = state.schedules.findIndex(s => s.id === scheduleId);
+    if (index !== -1) {
+      state.schedules.splice(index, 1);
+    }
+  },
+
+  /**
    * 增加排班已预约人数
    */
   incrementBookedCount(scheduleId: string) {
@@ -317,9 +348,34 @@ export const store = {
   },
 
   /**
+   * 获取排班的有效预约数量（不含已取消的）
+   */
+  getAppointmentCount(scheduleId: string): number {
+    return state.appointments.filter(
+      a => a.scheduleId === scheduleId && a.status !== AppointmentStatus.CANCELLED
+    ).length;
+  },
+
+  /**
    * 创建预约
+   * @throws 排班不存在、不可预约或名额已满时抛出错误
    */
   createAppointment(appointment: Omit<Appointment, 'id' | 'createdAt' | 'status'>): Appointment {
+    // 检查排班是否存在
+    const schedule = state.schedules.find(s => s.id === appointment.scheduleId);
+    if (!schedule) {
+      throw new Error('排班不存在');
+    }
+
+    // 检查排班状态
+    if (schedule.status === ScheduleStatus.CLOSED) {
+      throw new Error('该排班已关闭');
+    }
+    if (schedule.status === ScheduleStatus.FULL) {
+      throw new Error('该排班预约已满');
+    }
+
+    // 创建预约
     const newAppointment: Appointment = {
       ...appointment,
       id: `apt${Date.now()}`,
@@ -327,6 +383,7 @@ export const store = {
       createdAt: new Date().toISOString(),
     };
     state.appointments.push(newAppointment);
+
     // 更新排班的已预约人数
     this.incrementBookedCount(appointment.scheduleId);
     return newAppointment;
@@ -344,16 +401,25 @@ export const store = {
 
   /**
    * 取消预约
+   * @throws 已取消或已完成的预约不能再次取消
    */
   cancelAppointment(appointmentId: string, reason?: string) {
     const appointment = state.appointments.find(a => a.id === appointmentId);
-    if (appointment) {
-      appointment.status = AppointmentStatus.CANCELLED;
-      appointment.cancelledAt = new Date().toISOString();
-      appointment.cancelReason = reason;
-      // 减少排班的已预约人数
-      this.decrementBookedCount(appointment.scheduleId);
+    if (!appointment) {
+      throw new Error('预约不存在');
     }
+    if (appointment.status === AppointmentStatus.CANCELLED) {
+      throw new Error('该预约已取消');
+    }
+    if (appointment.status === AppointmentStatus.COMPLETED) {
+      throw new Error('已完成的预约不能取消');
+    }
+
+    appointment.status = AppointmentStatus.CANCELLED;
+    appointment.cancelledAt = new Date().toISOString();
+    appointment.cancelReason = reason;
+    // 减少排班的已预约人数
+    this.decrementBookedCount(appointment.scheduleId);
   },
 
   /**
