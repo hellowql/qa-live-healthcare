@@ -37,10 +37,70 @@ export interface Question {
   answerTime: string | null;
 }
 
+// ==================== 预约挂号相关类型 ====================
+
+/**
+ * 门诊排班状态枚举
+ */
+export enum ScheduleStatus {
+  AVAILABLE = 'available',  // 可预约
+  FULL = 'full',           // 已满员
+  CLOSED = 'closed'        // 已关闭
+}
+
+/**
+ * 预约状态枚举
+ */
+export enum AppointmentStatus {
+  PENDING = 'pending',     // 待确认
+  CONFIRMED = 'confirmed',  // 已确认
+  CANCELLED = 'cancelled', // 已取消
+  COMPLETED = 'completed'  // 已完成
+}
+
+/**
+ * 门诊排班接口
+ * 用于管理医生的线下门诊时间安排
+ */
+export interface Schedule {
+  id: string;                    // 排班唯一标识，格式：sch + 序号
+  doctorId: string;              // 医生ID
+  doctorName: string;            // 医生姓名
+  scheduleDate: string;          // 排班日期 YYYY-MM-DD
+  startTime: string;             // 开始时间 HH:mm
+  endTime: string;              // 结束时间 HH:mm
+  maxAppointments: number;      // 最大预约名额
+  bookedCount: number;          // 已预约人数
+  status: ScheduleStatus;       // 排班状态
+  createdAt: string;             // 创建时间
+  updatedAt: string;             // 更新时间
+}
+
+/**
+ * 预约记录接口
+ * 用于记录患者的预约信息
+ */
+export interface Appointment {
+  id: string;                    // 预约唯一标识，格式：apt + 序号
+  patientId: string;             // 患者ID
+  patientName: string;           // 患者姓名
+  doctorId: string;              // 医生ID
+  doctorName: string;            // 医生姓名
+  scheduleId: string;            // 关联排班ID
+  appointmentDate: string;       // 预约日期 YYYY-MM-DD
+  appointmentTime: string;       // 预约时间 HH:mm
+  status: AppointmentStatus;     // 预约状态
+  createdAt: string;             // 创建时间
+  cancelledAt?: string;          // 取消时间
+  cancelReason?: string;         // 取消原因
+}
+
 interface State {
   doctors: Doctor[];
   patients: Patient[];
   questions: Question[];
+  schedules: Schedule[];
+  appointments: Appointment[];
   currentDoctor: Doctor | null;
   currentPatient: Patient | null;
 }
@@ -49,6 +109,8 @@ const state = reactive<State>({
   doctors: doctorData as Doctor[],
   patients: patientData as Patient[],
   questions: questionData as Question[],
+  schedules: [],
+  appointments: [],
   currentDoctor: null,
   currentPatient: null,
 });
@@ -153,6 +215,171 @@ export const store = {
       totalQuestions,
       activeSessions,
       totalSessions,
+    };
+  },
+
+  // ==================== 预约挂号相关方法 ====================
+
+  /**
+   * 获取医生的门诊排班
+   */
+  getSchedulesByDoctor(doctorId: string): Schedule[] {
+    return state.schedules.filter(s => s.doctorId === doctorId);
+  },
+
+  /**
+   * 获取可预约的排班
+   */
+  getAvailableSchedules(): Schedule[] {
+    return state.schedules.filter(s => s.status === ScheduleStatus.AVAILABLE);
+  },
+
+  /**
+   * 根据日期获取排班
+   */
+  getSchedulesByDate(date: string): Schedule[] {
+    return state.schedules.filter(s => s.scheduleDate === date);
+  },
+
+  /**
+   * 添加门诊排班
+   */
+  addSchedule(schedule: Omit<Schedule, 'id' | 'createdAt' | 'updatedAt' | 'bookedCount'>): Schedule {
+    const newSchedule: Schedule = {
+      ...schedule,
+      id: `sch${Date.now()}`,
+      bookedCount: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    state.schedules.push(newSchedule);
+    return newSchedule;
+  },
+
+  /**
+   * 更新排班状态
+   */
+  updateScheduleStatus(scheduleId: string, status: ScheduleStatus) {
+    const schedule = state.schedules.find(s => s.id === scheduleId);
+    if (schedule) {
+      schedule.status = status;
+      schedule.updatedAt = new Date().toISOString();
+    }
+  },
+
+  /**
+   * 增加排班已预约人数
+   */
+  incrementBookedCount(scheduleId: string) {
+    const schedule = state.schedules.find(s => s.id === scheduleId);
+    if (schedule) {
+      schedule.bookedCount++;
+      if (schedule.bookedCount >= schedule.maxAppointments) {
+        schedule.status = ScheduleStatus.FULL;
+      }
+      schedule.updatedAt = new Date().toISOString();
+    }
+  },
+
+  /**
+   * 减少排班已预约人数
+   */
+  decrementBookedCount(scheduleId: string) {
+    const schedule = state.schedules.find(s => s.id === scheduleId);
+    if (schedule && schedule.bookedCount > 0) {
+      schedule.bookedCount--;
+      if (schedule.status === ScheduleStatus.FULL && schedule.bookedCount < schedule.maxAppointments) {
+        schedule.status = ScheduleStatus.AVAILABLE;
+      }
+      schedule.updatedAt = new Date().toISOString();
+    }
+  },
+
+  /**
+   * 获取患者的预约记录
+   */
+  getAppointmentsByPatient(patientId: string): Appointment[] {
+    return state.appointments.filter(a => a.patientId === patientId);
+  },
+
+  /**
+   * 获取医生的预约记录
+   */
+  getAppointmentsByDoctor(doctorId: string): Appointment[] {
+    return state.appointments.filter(a => a.doctorId === doctorId);
+  },
+
+  /**
+   * 根据排班获取预约记录
+   */
+  getAppointmentsBySchedule(scheduleId: string): Appointment[] {
+    return state.appointments.filter(a => a.scheduleId === scheduleId);
+  },
+
+  /**
+   * 创建预约
+   */
+  createAppointment(appointment: Omit<Appointment, 'id' | 'createdAt' | 'status'>): Appointment {
+    const newAppointment: Appointment = {
+      ...appointment,
+      id: `apt${Date.now()}`,
+      status: AppointmentStatus.PENDING,
+      createdAt: new Date().toISOString(),
+    };
+    state.appointments.push(newAppointment);
+    // 更新排班的已预约人数
+    this.incrementBookedCount(appointment.scheduleId);
+    return newAppointment;
+  },
+
+  /**
+   * 确认预约
+   */
+  confirmAppointment(appointmentId: string) {
+    const appointment = state.appointments.find(a => a.id === appointmentId);
+    if (appointment) {
+      appointment.status = AppointmentStatus.CONFIRMED;
+    }
+  },
+
+  /**
+   * 取消预约
+   */
+  cancelAppointment(appointmentId: string, reason?: string) {
+    const appointment = state.appointments.find(a => a.id === appointmentId);
+    if (appointment) {
+      appointment.status = AppointmentStatus.CANCELLED;
+      appointment.cancelledAt = new Date().toISOString();
+      appointment.cancelReason = reason;
+      // 减少排班的已预约人数
+      this.decrementBookedCount(appointment.scheduleId);
+    }
+  },
+
+  /**
+   * 完成预约
+   */
+  completeAppointment(appointmentId: string) {
+    const appointment = state.appointments.find(a => a.id === appointmentId);
+    if (appointment) {
+      appointment.status = AppointmentStatus.COMPLETED;
+    }
+  },
+
+  /**
+   * 获取预约统计数据
+   */
+  getAppointmentStatistics(doctorId?: string) {
+    const appointments = doctorId
+      ? state.appointments.filter(a => a.doctorId === doctorId)
+      : state.appointments;
+
+    return {
+      total: appointments.length,
+      pending: appointments.filter(a => a.status === AppointmentStatus.PENDING).length,
+      confirmed: appointments.filter(a => a.status === AppointmentStatus.CONFIRMED).length,
+      cancelled: appointments.filter(a => a.status === AppointmentStatus.CANCELLED).length,
+      completed: appointments.filter(a => a.status === AppointmentStatus.COMPLETED).length,
     };
   },
 };
