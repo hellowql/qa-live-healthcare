@@ -1,0 +1,67 @@
+[
+  {
+    "id": "sch001",
+    "doctorId": "doc001",
+    "doctorName": "张伟医生",
+    "scheduleDate": "2026-05-18",
+    "startTime": "09:00",
+    "endTime": "10:00",
+    "maxAppointments": 10,
+    "bookedCount": 5,
+    "status": "available",
+    "createdAt": "2026-05-01T10:00:00",
+    "updatedAt": "2026-05-15T08:00:00"
+  },
+  {
+    "id": "sch002",
+    "doctorId": "doc001",
+    "doctorName": "张伟医生",
+    "scheduleDate": "2026-05-18",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "maxAppointments": 10,
+    "bookedCount": 10,
+    "status": "full",
+    "createdAt": "2026-05-01T10:00:00",
+    "updatedAt": "2026-05-15T08:00:00"
+  },
+  {
+    "id": "sch003",
+    "doctorId": "doc002",
+    "doctorName": "李娜医生",
+    "scheduleDate": "2026-05-19",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "maxAppointments": 8,
+    "bookedCount": 3,
+    "status": "available",
+    "createdAt": "2026-05-01T11:00:00",
+    "updatedAt": "2026-05-16T09:00:00"
+  },
+  {
+    "id": "sch004",
+    "doctorId": "doc003",
+    "doctorName": "王强医生",
+    "scheduleDate": "2026-05-20",
+    "startTime": "08:00",
+    "endTime": "09:00",
+    "maxAppointments": 6,
+    "bookedCount": 6,
+    "status": "full",
+    "createdAt": "2026-05-02T10:00:00",
+    "updatedAt": "2026-05-17T10:00:00"
+  },
+  {
+    "id": "sch005",
+    "doctorId": "doc005",
+    "doctorName": "陈杰医生",
+    "scheduleDate": "2026-05-21",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "maxAppointments": 10,
+    "bookedCount": 0,
+    "status": "closed",
+    "createdAt": "2026-05-03T14:00:00",
+    "updatedAt": "2026-05-18T08:00:00"
+  }
+]

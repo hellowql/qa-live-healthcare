@@ -1,0 +1,66 @@
+[
+  {
+    "id": "apt001",
+    "patientId": "patient001",
+    "patientName": "赵明",
+    "doctorId": "doc001",
+    "doctorName": "张伟医生",
+    "scheduleId": "sch001",
+    "appointmentDate": "2026-05-18",
+    "appointmentTime": "09:30",
+    "status": "confirmed",
+    "createdAt": "2026-05-15T09:00:00"
+  },
+  {
+    "id": "apt002",
+    "patientId": "patient002",
+    "patientName": "钱红",
+    "doctorId": "doc001",
+    "doctorName": "张伟医生",
+    "scheduleId": "sch001",
+    "appointmentDate": "2026-05-18",
+    "appointmentTime": "09:00",
+    "status": "confirmed",
+    "createdAt": "2026-05-15T10:30:00"
+  },
+  {
+    "id": "apt003",
+    "patientId": "patient003",
+    "patientName": "孙丽",
+    "doctorId": "doc002",
+    "doctorName": "李娜医生",
+    "scheduleId": "sch003",
+    "appointmentDate": "2026-05-19",
+    "appointmentTime": "14:30",
+    "status": "pending",
+    "createdAt": "2026-05-16T11:00:00"
+  },
+  {
+    "id": "apt004",
+    "patientId": "patient001",
+    "patientName": "赵明",
+    "doctorId": "doc003",
+    "doctorName": "王强医生",
+    "scheduleId": "sch004",
+    "appointmentDate": "2026-05-20",
+    "appointmentTime": "08:00",
+    "status": "completed",
+    "createdAt": "2026-05-10T08:00:00",
+    "cancelledAt": "2026-05-20T08:30:00",
+    "cancelReason": "患者已完成就诊"
+  },
+  {
+    "id": "apt005",
+    "patientId": "patient004",
+    "patientName": "周杰",
+    "doctorId": "doc001",
+    "doctorName": "张伟医生",
+    "scheduleId": "sch001",
+    "appointmentDate": "2026-05-18",
+    "appointmentTime": "09:15",
+    "status": "cancelled",
+    "createdAt": "2026-05-14T16:00:00",
+    "cancelledAt": "2026-05-17T10:00:00",
+    "cancelReason": "患者临时有事取消"
+  }
+]
