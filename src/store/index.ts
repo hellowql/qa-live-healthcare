@@ -2,6 +2,8 @@ import { reactive } from 'vue';
 import doctorData from '../data/doctor-user-list.json';
 import patientData from '../data/patient-user.json';
 import questionData from '../data/question-list.json';
+import scheduleData from '../data/schedule-list.json';
+import appointmentData from '../data/appointment-list.json';
 
 export interface Doctor {
   id: string;
@@ -110,8 +112,8 @@ const state = reactive<State>({
   doctors: doctorData as Doctor[],
   patients: patientData as Patient[],
   questions: questionData as Question[],
-  schedules: [],
-  appointments: [],
+  schedules: scheduleData as Schedule[],
+  appointments: appointmentData as Appointment[],
   currentDoctor: null,
   currentPatient: null,
   currentSchedule: null,
@@ -429,6 +431,7 @@ export const store = {
     const appointment = state.appointments.find(a => a.id === appointmentId);
     if (appointment) {
       appointment.status = AppointmentStatus.COMPLETED;
+      appointment.updatedAt = new Date().toISOString();
     }
   },
 

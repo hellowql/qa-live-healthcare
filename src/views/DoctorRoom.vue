@@ -10,6 +10,10 @@
           </div>
         </div>
         <div class="room-actions">
+          <a-button @click="goToAppointments">
+            <CalendarOutlined />
+            预约看板
+          </a-button>
           <a-button @click="copyRoomUrl">
             <CopyOutlined />
             复制诊室链接
@@ -124,7 +128,8 @@ import {
   ReloadOutlined,
   UserOutlined,
   EditOutlined,
-  CheckOutlined
+  CheckOutlined,
+  CalendarOutlined
 } from '@ant-design/icons-vue';
 import { store, Question } from '../store';
 
@@ -162,6 +167,10 @@ onMounted(() => {
 const copyRoomUrl = () => {
   navigator.clipboard.writeText(roomUrl.value);
   message.success('诊室链接已复制到剪贴板');
+};
+
+const goToAppointments = () => {
+  router.push('/doctor/appointments');
 };
 
 const logout = () => {

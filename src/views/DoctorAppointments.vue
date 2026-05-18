@@ -147,13 +147,13 @@ const columns = [
 
 const completedColumns = [
   { title: '患者姓名', dataIndex: 'patientName', key: 'patientName' },
-  { title: '预约时间', key: 'time' },
+  { title: '预约时间', key: 'time', customRender: ({ record }: { record: Appointment }) => `${record.appointmentDate} ${record.appointmentTime}` },
   { title: '完成时间', dataIndex: 'updatedAt', key: 'updatedAt', customRender: ({ text }: { text: string }) => text ? new Date(text).toLocaleString() : '-' },
 ];
 
 const cancelledColumns = [
   { title: '患者姓名', dataIndex: 'patientName', key: 'patientName' },
-  { title: '预约时间', key: 'time' },
+  { title: '预约时间', key: 'time', customRender: ({ record }: { record: Appointment }) => `${record.appointmentDate} ${record.appointmentTime}` },
   { title: '取消原因', dataIndex: 'cancelReason', key: 'cancelReason' },
 ];
 

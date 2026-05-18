@@ -40,6 +40,14 @@
             >
               {{ doctor.isActive ? '进入诊室' : '暂未开放' }}
             </a-button>
+            <a-button
+              type="default"
+              block
+              class="book-btn"
+              @click="goToBooking(doctor)"
+            >
+              预约挂号
+            </a-button>
           </div>
         </a-card>
       </div>
@@ -58,6 +66,10 @@ const allDoctors = computed(() => store.state.doctors);
 
 const goToConsultation = (doctor: Doctor) => {
   router.push(`/consultation/${doctor.username}`);
+};
+
+const goToBooking = (doctor: Doctor) => {
+  router.push(`/appointments/book/${doctor.id}`);
 };
 </script>
 
@@ -159,6 +171,19 @@ const goToConsultation = (doctor: Doctor) => {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
+}
+
+.book-btn {
+  margin-top: 8px;
+  background: #fff7e6;
+  border-color: #faad14;
+  color: #faad14;
+}
+
+.book-btn:hover {
+  background: #fff7e6;
+  border-color: #fa8c16;
+  color: #fa8c16;
 }
 
 @media (max-width: 768px) {

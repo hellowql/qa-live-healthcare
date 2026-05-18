@@ -46,8 +46,7 @@
     "appointmentTime": "08:00",
     "status": "completed",
     "createdAt": "2026-05-10T08:00:00",
-    "cancelledAt": "2026-05-20T08:30:00",
-    "cancelReason": "患者已完成就诊"
+    "updatedAt": "2026-05-20T10:30:00"
   },
   {
     "id": "apt005",
